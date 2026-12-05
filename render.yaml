@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: foodshare-hub
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: foodshare-data
+      mountPath: /var/data
+      sizeGB: 1
