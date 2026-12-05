@@ -494,6 +494,26 @@ def deliver(u, pid):
     return jsonify(ok=True, ngo=ngo["name"])
 
 
+HIDE_COLS = {"pass_hash", "doc", "doc_file", "otp"}
+
+
+@app.get("/api/admin/db")
+@need("admin")
+def admin_db(u):
+    """Read-only view of every table, for the admin (password hashes hidden)."""
+    out = []
+    for t in q("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
+        name = t["name"]
+        cols = [c["name"] for c in q(f'PRAGMA table_info("{name}")') if c["name"] not in HIDE_COLS]
+        count = q1(f'SELECT COUNT(*) c FROM "{name}"')["c"]
+        rows = []
+        if cols:
+            sel = ",".join(f'"{c}"' for c in cols)
+            rows = [list(r) for r in q(f'SELECT {sel} FROM "{name}" ORDER BY rowid DESC LIMIT 100')]
+        out.append(dict(name=name, cols=cols, count=count, rows=rows))
+    return jsonify(out)
+
+
 @app.post("/api/posts/<pid>/unlock")
 @need("admin")
 def unlock(u, pid):

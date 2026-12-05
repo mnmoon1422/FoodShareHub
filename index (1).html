@@ -1,0 +1,682 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>FoodShare Hub – Prototype</title>
+<meta name="description" content="FoodShare Hub connects surplus food and donors with verified volunteers and registered NGOs in Dhaka. Clickable prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231F7A4D'/%3E%3Cpath d='M11 19A6 6 0 0 1 10 7c5-1 6.3-1.4 8-3.5.9 1.7 1.7 3.6 1.7 6.9C19.7 15.1 15.6 19 11 19Z' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+</head><body>
+<style>
+/* Layout: sticky app bar + one routed screen at a time, max 1120px, cards only for forms and lists */
+:root{
+  --bg:#FAF8F4; --surface:#FFFFFF; --ink:#1C2024; --muted:#667085; --border:#E4E7EC;
+  --primary:#1F7A4D; --on-primary:#FFFFFF; --primary-soft:#E7F3EC;
+  --accent:#F59E0B; --accent-soft:#FEF3C7; --accent-ink:#92400E;
+  --info-soft:#E0EAFF; --info:#3538CD; --danger:#D92D20; --danger-soft:#FEE4E2;
+  --img-a:#1F7A4D; --img-b:#5CA873;
+  --font:"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#18201B; --ink:#E7ECE8; --muted:#9AA69F; --border:#2A342E;
+  --primary:#3DBB7A; --on-primary:#0B1A11; --primary-soft:#1B3325;
+  --accent:#F5B13D; --accent-soft:#3A2D12; --accent-ink:#F7C873;
+  --info-soft:#1E2440; --info:#A4ABFF; --danger:#F97066; --danger-soft:#3A1D1B;
+  --img-a:#1B5E3C; --img-b:#2F7D52; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#18201B; --ink:#E7ECE8; --muted:#9AA69F; --border:#2A342E;
+  --primary:#3DBB7A; --on-primary:#0B1A11; --primary-soft:#1B3325;
+  --accent:#F5B13D; --accent-soft:#3A2D12; --accent-ink:#F7C873;
+  --info-soft:#1E2440; --info:#A4ABFF; --danger:#F97066; --danger-soft:#3A1D1B;
+  --img-a:#1B5E3C; --img-b:#2F7D52; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,30px);font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* demo strip */
+.demo{background:var(--ink);color:var(--bg);font-size:13px}
+.demo .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:8px}
+.demo select{font:inherit;border-radius:8px;padding:3px 6px;border:0}
+.demo b{font-weight:700}
+/* app bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--border)}
+.bar .wrap{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.logo span.mark{width:34px;height:34px;border-radius:10px;background:var(--primary);display:grid;place-items:center;color:var(--on-primary)}
+nav.links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:7px 10px;border-radius:8px}
+nav.links a:hover{color:var(--ink);background:var(--bg)}
+nav.links a[aria-current="page"]{color:var(--primary);background:var(--primary-soft)}
+/* buttons */
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:10px 18px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;white-space:nowrap}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--border)}
+.btn.secondary:hover{border-color:var(--muted)}
+.btn.soft{background:var(--primary-soft);color:var(--primary)}
+.btn.danger{background:var(--surface);color:var(--danger);border-color:var(--border)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+main{padding-block:32px 64px}
+.screen{display:flex;flex-direction:column;gap:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.green{background:var(--primary-soft);color:var(--primary)}
+.chip.amber{background:var(--accent-soft);color:var(--accent-ink)}
+.chip.blue{background:var(--info-soft);color:var(--info)}
+.chip.red{background:var(--danger-soft);color:var(--danger)}
+.chip.grey{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.crumb{font-size:13px;font-weight:600;color:var(--muted)}
+/* forms */
+form{display:flex;flex-direction:column;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;min-width:0}
+input[type=text],input[type=tel],input[type=password],input[type=number],input[type=datetime-local],input[type=date],select,textarea{font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.err{color:var(--danger);font-size:13px;font-weight:600}
+.check{display:flex;gap:10px;align-items:center;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font:inherit;font-weight:600;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .1)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.opt{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface);cursor:pointer;font:inherit;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.opt[aria-pressed="true"]{border:2px solid var(--primary);background:var(--primary-soft)}
+.opt strong{font-size:15px}
+.opt span{font-size:12.5px;color:var(--muted)}
+/* image block */
+.img{border-radius:14px;background:linear-gradient(135deg,var(--img-a),var(--img-b));display:grid;place-items:center;color:#fff;min-height:110px;max-width:100%}
+.img.amber{background:linear-gradient(135deg,#E28A07,#F2B544)}
+.img svg{opacity:.9}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero .img{min-height:340px;position:relative}
+.live{position:absolute;left:16px;bottom:16px;background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 24px rgb(0 0 0 / .14);max-width:calc(100% - 32px)}
+.band{background:var(--primary);color:var(--on-primary);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media (max-width:700px){.band{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.band b{display:block;font-size:clamp(24px,4vw,34px);font-weight:800;font-variant-numeric:tabular-nums}
+.band span{opacity:.85;font-size:14px}
+.way{display:flex;flex-direction:column;gap:12px}
+.ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center}
+/* lists */
+.list{display:flex;flex-direction:column;gap:14px}
+.food{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:18px;align-items:center}
+.food .img{min-height:96px}
+@media (max-width:620px){.food{grid-template-columns:90px minmax(0,1fr)}.food .act{grid-column:1/-1}}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13.5px;font-weight:500}
+.food.mine{border:2px solid var(--primary)}
+.food.locked{opacity:.6}
+/* stepper */
+.steps{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:4px}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:110px;text-align:center;font-size:13px}
+.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--border);background:var(--surface);color:var(--muted)}
+.step.done .dot{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.step.done b{color:var(--ink)}
+.line{flex:1;min-width:30px;height:3px;background:var(--border);margin-top:18px;border-radius:2px}
+.line.done{background:var(--primary)}
+/* tables */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.hl{background:var(--accent-soft);border-color:transparent}
+.side{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.side{grid-template-columns:1fr}}
+.menu{display:flex;flex-direction:column;gap:4px}
+.menu div{padding:10px 12px;border-radius:10px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between}
+.menu div.on{background:var(--primary-soft);color:var(--primary)}
+.note{border-radius:12px;padding:14px 16px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.note.amber{background:var(--accent-soft)}
+.note.blue{background:var(--info-soft)}
+.note.green{background:var(--primary-soft)}
+.progress{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .5s}
+.empty{text-align:center;padding:32px 16px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgb(0 0 0 / .25)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+
+
+<div class="demo" id="demoStrip" hidden><div class="wrap">
+  <b>Evaluation mode</b>
+  <label for="roleSel">Quick switch</label>
+  <select id="roleSel">
+    <option value="">Visitor (logged out)</option>
+    <option value="nusrat@example.com">Donor · Nusrat</option>
+    <option value="rakib@example.com">Volunteer · Rakib</option>
+    <option value="hope@foodbank.org">NGO · Hope Food Bank</option>
+    <option value="admin@foodsharehub.org">Admin</option>
+  </select>
+  <span style="opacity:.75">Data is saved in the database (foodshare.db).</span>
+</div></div>
+
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#home"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>FoodShare Hub</a>
+  <nav class="links" id="nav"></nav>
+</div></header>
+
+<main class="wrap"><div id="app" class="screen"></div></main>
+<div id="toast" hidden></div>
+
+<script>
+const UT='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tk=n=>'Tk '+Number(n).toLocaleString('en-IN');
+const now=Date.now(), H=3600e3;
+
+const DEMO=[{email:'nusrat@example.com',pass:'demo1234',role:'donor'},{email:'rakib@example.com',pass:'demo1234',role:'volunteer'},{email:'hope@foodbank.org',pass:'demo1234',role:'ngo'},{email:'admin@foodsharehub.org',pass:'demo1234',role:'admin'}];
+const LAND={donor:'post',volunteer:'find',ngo:'ngo',admin:'admin'};
+/* All data now comes from the Flask API (see app.py). S is just a cache of the last /api/state response. */
+const S={
+  role:'guest', user:null, ready:false,
+  posts:[], ngos:[], meals:[], donations:[], applicants:[], notifs:[], unread:0, raised:0, donors:0, stats:{meals:0,delivered:0,ngos:0,volunteers:0,locked:0,latest:null}, editId:null,
+  adminTab:'deliveries',
+  campaign:{title:'Iftar for 200 people – Kamalapur',ngo:'Hope Food Bank',goal:50000,number:'01700-112233'},
+  postTab:'share', authTab:'login', newRole:'donor', amount:1000, method:'bKash', area:''
+};
+async function api(path,opts){
+  let r;try{r=await fetch(path,opts);}catch(x){throw new Error('Cannot reach the server. Start it with: python app.py');}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Something went wrong');
+  return j;
+}
+const post=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+async function load(){const st=await api('/api/state');Object.assign(S,st);S.role=st.user?st.user.role:'guest';S.ready=true;}
+async function refresh(){await load();render();}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600);}
+function go(h){location.hash=h;}
+function left(ms){if(ms<=0)return 'Expired';const h=Math.floor(ms/H),m=Math.floor((ms%H)/60000);return `Expires in ${h}h ${String(m).padStart(2,'0')}m`;}
+const raised=()=>S.raised;
+const canClaim=()=>S.role==='volunteer'||S.role==='ngo';
+const me=()=>S.user?S.user.email:'';
+const volName=p=>p.vname||'A volunteer';
+const ngoOf=id=>S.ngos.find(n=>n.id===id);
+const fmtT=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const mapsUrl=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(l.addr+', Dhaka');
+const roleName={donor:'Donor',volunteer:'Volunteer',ngo:'NGO',admin:'Admin'};
+
+function navLinks(){
+  const r=S.role, items=[['home','Home'],['find','Find Food'],['campaign','Campaigns']];
+  if(r==='donor') items.push(['post','Post Food'],['track','My Contributions']);
+  if(r==='volunteer') items.push(['track','My Pickups']);
+  if(r==='ngo') items.push(['ngo','NGO Dashboard']);
+  if(r==='admin') items.push(['admin','Admin']);
+  if(S.user) items.push(['alerts','Notifications'+(S.unread?` (${S.unread})`:'')]);
+  const cur=location.hash.slice(1)||'home';
+  let h=items.map(([k,l])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}>${l}</a>`).join('');
+  h+= r==='guest' ? `<a href="#signup" data-authgo="login" class="btn secondary sm" style="margin-left:6px">Log in</a><a href="#signup" data-authgo="signup" class="btn primary sm" style="color:var(--on-primary)">Sign up</a>` : `<span class="chip grey" style="margin-left:6px;align-self:center">${esc(S.user.name)} · ${roleName[r]}</span><a href="#home" data-logout class="btn secondary sm">Log out</a>`;
+  document.getElementById('nav').innerHTML=h;
+}
+
+/* ---------- screens ---------- */
+const V={};
+V.home=()=>{
+  const meals=S.stats.meals;
+  return `
+  <section class="hero">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <span class="chip green" style="align-self:flex-start">Fighting hunger and food waste in Dhaka</span>
+      <h1>Good food should feed people, not landfills.</h1>
+      <p class="muted" style="font-size:17px;max-width:56ch">FoodShare Hub connects restaurants, events and donors with verified volunteers and registered NGOs, so surplus food and donations reach hungry people within hours.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn primary" href="${S.role==='guest'?'#signup':S.role==='donor'?'#post':'#find'}" data-join="donor">Share surplus food</a>
+        <a class="btn secondary" href="#campaign">Donate to a campaign</a>
+      </div>
+    </div>
+    <div class="img">${UT.replace(/40/g,'64')}
+      ${S.stats.latest?`<div class="live"><span class="chip green">Delivered</span><div><b style="font-size:14px">${S.stats.latest.fed} people fed</b><div class="small muted">${esc(S.stats.latest.area)} → ${esc(S.stats.latest.ngo)} · ${esc(S.stats.latest.when)}</div></div></div>`:''}
+    </div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <h2>Three ways to help</h2>
+    <div class="grid3">
+      ${[['Share surplus food','Post leftovers from an event or restaurant; a nearby volunteer collects them before they spoil.','var(--primary-soft)','#post'],
+         ['Plan a meal','Pledge a meal for a birthday, milad or Eid, and a partner NGO handles the distribution.','var(--accent-soft)','#post'],
+         ['Donate to a campaign','Give by bKash or Nagad to a verified NGO and see photo proof of how it was spent.','var(--info-soft)','#campaign']]
+        .map(([t,d,c,h])=>`<div class="card way"><div class="ico" style="background:${c};color:var(--ink)">${UT.replace(/40/g,'22')}</div><h3>${t}</h3><p class="muted small" style="font-size:14px">${d}</p><a href="${S.role==='guest'?'#signup':h}" ${S.role==='guest'?'data-join="donor"':''} style="color:var(--primary);font-weight:700;text-decoration:none">Start →</a></div>`).join('')}
+    </div>
+  </section>
+  ${S.role==='guest'?`<section class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div><h2>How would you like to help?</h2><p class="muted">Pick the role that fits you. You can create a separate account later for another role.</p></div>
+    <div class="grid3">
+      ${[['donor','I have food or money to give','Restaurants, event hosts, families and anyone who wants to feed people.','Sign up as a donor'],
+         ['volunteer','I can collect and deliver food','Students and young people near pickup areas. Needs a photo ID.','Sign up as a volunteer'],
+         ['ngo','We are a registered organisation','NGOs that run feeding campaigns. Needs a registration certificate.','Register your NGO']]
+        .map(([k,t,d,b])=>`<div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--border);border-radius:14px;padding:18px"><h3>${t}</h3><p class="muted small" style="font-size:14px;flex:1">${d}</p><a href="#signup" class="btn ${k==='donor'?'primary':'secondary'} sm" data-join="${k}" style="align-self:flex-start">${b}</a></div>`).join('')}
+    </div>
+    <p class="small muted">Already have an account? <a href="#signup" data-authgo="login" style="color:var(--primary);font-weight:700">Log in</a></p>
+  </section>`:''}
+  <section class="band" aria-label="Impact so far">
+    <div><b>${meals.toLocaleString('en-IN')}</b><span>meals served</span></div>
+    <div><b>${S.stats.delivered}</b><span>food posts delivered</span></div>
+    <div><b>${tk(raised())}</b><span>verified donations</span></div>
+    <div><b>${S.stats.ngos}</b><span>partner NGOs</span></div>
+  </section>`;
+};
+
+V.signup=()=>{
+  const t=S.authTab;
+  return `
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,520px)">
+    <div class="card" style="background:var(--primary);color:var(--on-primary);border:0;display:flex;flex-direction:column;gap:18px;padding:36px">
+      <h1 style="font-size:clamp(28px,4vw,38px)">Join FoodShare Hub</h1>
+      <p style="opacity:.9;font-size:16px">One account to share food, volunteer, or run verified feeding campaigns across Dhaka.</p>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-weight:600">
+        <li>Share surplus food in under a minute</li><li>Claim food near you as a volunteer</li><li>Run campaigns and receive donations as an NGO</li><li>See photo proof of every delivery</li>
+      </ul>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:18px">
+      <div class="seg" role="group" aria-label="Log in or sign up">
+        <button type="button" data-auth="login" aria-pressed="${t==='login'}">Log in</button>
+        <button type="button" data-auth="signup" aria-pressed="${t==='signup'}">Sign up</button>
+      </div>
+      ${t==='signup'?`
+      <form id="fSignup" novalidate>
+        <div><h2 style="font-size:24px">Create your account</h2><p class="muted">Choose how you want to help.</p></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:600;font-size:14px">I am a…</span>
+          <div class="opts">${[['donor','Donor','Give food or money'],['volunteer','Volunteer','Collect and deliver'],['ngo','NGO','Run campaigns']].map(([k,a,b])=>`<button type="button" class="opt" data-newrole="${k}" aria-pressed="${S.newRole===k}"><strong>${a}</strong><span>${b}</span></button>`).join('')}</div></div>
+        <label class="f" for="suName">Full name / organisation name<input id="suName" type="text" placeholder="e.g. Nusrat Jahan" required></label>
+        <div class="row"><label class="f" for="suPhone">Phone or email<input id="suPhone" type="text" placeholder="01XXXXXXXXX" required></label>
+        <label class="f" for="suPass">Password<input id="suPass" type="password" placeholder="At least 8 characters" required></label></div>
+        <div class="row"><label class="f" for="suArea">Area<select id="suArea"><option>Mirpur</option><option>Dhanmondi</option><option>Mohammadpur</option><option>Uttara</option><option>Motijheel</option></select></label>
+        ${S.newRole!=='donor'?`<label class="f" for="suDoc">${S.newRole==='ngo'?'NGO registration certificate':'Photo ID'}<input id="suDoc" type="file" accept=".jpg,.png,.pdf"></label>`:'<span></span>'}</div>
+        <label class="check" for="suTerms"><input id="suTerms" type="checkbox"> I agree to the terms and food safety rules</label>
+        <p class="err" id="suErr" hidden></p>
+        <button class="btn primary" type="submit">Create account</button>
+        ${S.newRole!=='donor'?`<div class="note blue small">Volunteer and NGO accounts are reviewed by an admin before they can claim food or receive donations.</div>`:''}
+      </form>`:`
+      <form id="fLogin" novalidate>
+        <div><h2 style="font-size:24px">Welcome back</h2><p class="muted">Log in with your phone or email.</p></div>
+        <label class="f" for="liPhone">Email or phone<input id="liPhone" type="text" placeholder="you@example.com" autocomplete="username"></label>
+        <label class="f" for="liPass">Password<input id="liPass" type="password" placeholder="Your password" autocomplete="current-password"></label>
+        <p class="err" id="liErr" hidden></p>
+        <button class="btn primary" type="submit">Log in</button>
+        <a href="#signup" class="small" style="color:var(--primary);font-weight:600" data-forgot>Forgot password?</a>
+        <p class="small muted">New here? <a href="#signup" data-authgo="signup" style="color:var(--primary);font-weight:700">Create an account</a></p>
+        <details class="note blue small" style="display:block"><summary style="cursor:pointer;font-weight:700">Test accounts for this prototype</summary>
+          <p style="margin-top:8px">Password for all: <b>demo1234</b>. Tap one to fill the form.</p>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${DEMO.map(a=>`<button type="button" class="btn secondary sm" style="justify-content:space-between" data-fill="${a.email}"><span>${esc(a.email)}</span><span class="muted">${roleName[a.role]}</span></button>`).join('')}</div>
+        </details>
+      </form>`}
+    </div>
+  </div>`;
+};
+
+V.post=()=>{
+  if(S.role!=='donor') return gate('Only donors can post food','Log in as a donor to post surplus food or plan a meal.');
+  const t=S.postTab;
+  const dl=new Date(now+3*H); const pad=n=>String(n).padStart(2,'0');
+  const dlv=`${dl.getFullYear()}-${pad(dl.getMonth()+1)}-${pad(dl.getDate())}T${pad(dl.getHours())}:${pad(dl.getMinutes())}`;
+  return `
+  <div><p class="crumb">My Contributions / New</p><h2 style="margin-top:6px">${t==='share'?'Post surplus food':'Plan a meal donation'}</h2></div>
+  <div class="seg" role="group" aria-label="Type of donation"><button type="button" data-ptab="share" aria-pressed="${t==='share'}">Share surplus food</button><button type="button" data-ptab="plan" aria-pressed="${t==='plan'}">Plan a meal donation</button></div>
+  <div class="grid2">
+    <div class="card">
+    ${t==='share'?`
+      <form id="fPost" novalidate>
+        <label class="f" for="pTitle">Food title<input id="pTitle" type="text" value="Leftover polao & beef curry from family event"></label>
+        <div class="row"><label class="f" for="pType">Food type<select id="pType"><option>Cooked meal</option><option>Dry food</option><option>Fruits & bread</option></select></label>
+        <label class="f" for="pQty">Quantity (servings)<input id="pQty" type="number" min="1" value="35"></label></div>
+        <div class="row"><label class="f" for="pArea">Area<select id="pArea"><option>Mirpur 10</option><option>Mirpur 2</option><option>Dhanmondi</option><option>Kazipara</option><option>Mohammadpur</option></select></label>
+        <label class="f" for="pAddr">Pickup address (house, road, landmark)<input id="pAddr" type="text" value="House 12, Road 5"></label></div>
+        <div class="row"><label class="f" for="pDl">Pickup deadline<input id="pDl" type="datetime-local" value="${dlv}"></label>
+        <label class="f" for="pPhone">Contact phone<input id="pPhone" type="tel" value="01712-345678"></label></div>
+        <label class="f" for="pNotes">Notes for volunteer<textarea id="pNotes">Ask for the caretaker at the gate; food is packed in foil trays.</textarea></label>
+        <label class="f" for="pPhoto">Food photo (optional)<input id="pPhoto" type="file" accept=".jpg,.png"></label>
+        <label class="check" for="pSafe1"><input id="pSafe1" type="checkbox" checked> Food is fresh, covered and hygienic</label>
+        <label class="check" for="pSafe2"><input id="pSafe2" type="checkbox"> Cooked within the last 4 hours</label>
+        <p class="err" id="pErr" hidden></p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="submit">Publish post</button><span class="small muted">Unclaimed posts expire automatically at the deadline.</span></div>
+      </form>`:`
+      <form id="fMeal" novalidate>
+        <div class="row"><label class="f" for="mDate">Date<input id="mDate" type="date" value="2026-11-13"></label>
+        <label class="f" for="mPeople">Number of people<input id="mPeople" type="number" min="5" value="50"></label></div>
+        <div class="row"><label class="f" for="mArea">Area to feed<select id="mArea"><option>Kamalapur</option><option>Mirpur</option><option>Sadarghat</option><option>Karwan Bazar</option></select></label>
+        <label class="f" for="mFood">Preferred food<select id="mFood"><option>Khichuri</option><option>Biryani</option><option>Rice & curry</option><option>Iftar pack</option></select></label></div>
+        <label class="f" for="mOcc">Occasion (optional)<input id="mOcc" type="text" placeholder="e.g. Father's milad"></label>
+        <button class="btn primary" type="submit">Submit meal plan</button>
+        <p class="small muted">A partner NGO will accept your plan and contact you about cooking and distribution.</p>
+      </form>`}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="note amber"><div><b>Food safety</b><br>Cooked food is safe for about 4 hours. Set a deadline that gives a volunteer time to reach you.</div></div>
+      <div class="card"><h3>Your open items</h3><div class="list" style="margin-top:12px">
+        ${S.posts.filter(p=>p.donor===me()&&p.status!=='delivered').map(p=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="small" style="font-weight:600">${esc(p.title)}</span>${statusChip(p.status)}</div>`).join('')||'<p class="muted small">Nothing open right now.</p>'}
+        ${S.meals.filter(m=>m.donor===me()).map(m=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="small" style="font-weight:600">Meal for ${m.people} · ${esc(m.area)}</span><span class="chip ${m.status==='accepted'?'green':'amber'}">${m.status==='accepted'?'Accepted by NGO':'Waiting for NGO'}</span></div>`).join('')}
+      </div></div>
+    </div>
+  </div>`;
+};
+
+function statusChip(s){return {open:'<span class="chip amber">Open</span>',claimed:'<span class="chip blue">Claimed</span>',picked:'<span class="chip blue">Picked up</span>',delivered:'<span class="chip green">Delivered</span>',expired:'<span class="chip grey">Expired</span>',cancelled:'<span class="chip grey">Cancelled</span>'}[s];}
+function gate(t,d){return `<div class="card empty" style="display:flex;flex-direction:column;gap:12px;align-items:center"><h2>${t}</h2><p>${d}</p><a class="btn primary" href="#signup">Log in</a></div>`;}
+
+V.find=()=>{
+  const q=S.area.toLowerCase();
+  const list=S.posts.filter(p=>p.status!=='delivered'&&p.status!=='expired'&&p.status!=='cancelled'&&(!q||p.area.toLowerCase().includes(q)||p.title.toLowerCase().includes(q)));
+  return `
+  <div><h2>Available food near you</h2><p class="muted">${list.filter(p=>p.status==='open').length} open posts within 5 km of Mirpur, Dhaka</p></div>
+  ${!canClaim()?`<div class="note blue">Only approved volunteers and NGOs can claim food. ${S.role==='guest'?'<a href="#signup" style="color:var(--info);font-weight:700">Sign up as a volunteer</a>':'Delivering food needs a volunteer account.'}</div>`:''}
+  <div class="card" style="padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label for="fArea" class="small muted" style="font-weight:600">Search</label>
+    <input id="fArea" type="text" placeholder="Area or food, e.g. Mirpur" value="${esc(S.area)}" style="flex:1;min-width:180px">
+    <button class="btn primary" type="button" data-search>Search</button>
+  </div>
+  <div class="list">
+    ${list.map(p=>{
+      const mine=!!S.user&&p.claimer===me(), n=ngoOf(p.dropoff);
+      const opts=S.ngos.map(g=>`<option value="${g.id}">${esc(g.name)} · ${esc(g.addr.split(',').pop().trim())}</option>`).join('');
+      return `<div class="card food ${mine?'mine':''} ${p.status!=='open'&&!mine?'locked':''}">
+        ${p.foodUrl?`<div class="img" role="img" aria-label="Photo of the food" style="background:url('${p.foodUrl}') center/cover no-repeat"></div>`:`<div class="img ${p.tone}">${UT}</div>`}
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <h3>${esc(p.title)}</h3>
+          <div class="meta"><span>${p.qty} servings</span><span>${esc(p.area)}</span><span>Posted by ${esc(p.by)}</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${p.status==='open'?`<span class="chip amber">${left(p.deadline-Date.now())}</span>`:statusChip(p.status)}${mine?`<span class="chip green">Claimed by you</span>`:''}</div>
+          ${p.status==='open'&&canClaim()?`<p class="small muted">The exact pickup address and donor phone appear after you claim. Choose which NGO you will deliver to.</p>`:''}
+          ${mine?`<div class="small" style="display:flex;flex-direction:column;gap:6px">
+            <div><b>1 · Pickup:</b> ${esc(p.addr)} · donor phone <b>${esc(p.phone)}</b> · <a href="${mapsUrl(p)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700">Directions ↗</a></div>
+            <div><b>2 · Drop-off:</b> <b>${esc(n.name)}</b>, ${esc(n.addr)} · ${esc(n.phone)} · open ${esc(n.hours)} · <a href="${mapsUrl(n)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700">Directions ↗</a></div></div>`:''}
+        </div>
+        <div class="act" style="display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:190px">
+          ${p.status==='open'?`${canClaim()?`<label class="f small" for="dp-${p.id}" style="font-size:12.5px">Deliver to<select id="dp-${p.id}">${opts}</select></label>`:''}<button class="btn primary" data-claim="${p.id}" ${canClaim()?'':'disabled'}>Claim</button>`:''}
+          ${mine&&p.status==='claimed'?`<button class="btn soft" data-picked="${p.id}">Mark picked up</button>`:''}
+          ${mine&&p.status==='picked'&&p.locked?`<div class="note amber small"><div><b>Delivery locked.</b> Too many wrong codes were entered. The admin has been notified and will contact you.</div></div>`:''}
+          ${mine&&p.status==='picked'&&!p.locked?`<label class="f small" for="otp-${p.id}" style="font-size:12.5px">Handover code from ${esc(n.name)}<input id="otp-${p.id}" type="text" inputmode="numeric" maxlength="4" placeholder="4 digits" autocomplete="off"></label><label class="f small" for="ph-${p.id}" style="font-size:12.5px">Delivery photo<input id="ph-${p.id}" type="file" accept=".jpg,.png"></label><label class="f small" for="fed-${p.id}" style="font-size:12.5px">People fed<input id="fed-${p.id}" type="number" min="1" value="${p.qty-2}"></label><button class="btn primary" data-deliver="${p.id}">Mark delivered</button>${p.otpTries?`<span class="small" style="color:var(--danger);font-weight:600">Wrong tries so far: ${p.otpTries} of 5</span>`:''}`:''}
+          ${!mine&&p.status!=='open'?`<span class="chip grey">Taken</span>`:''}
+        </div>
+      </div>`;}).join('')||'<div class="card empty">No food matches that search. Try another area.</div>'}
+  </div>`;
+};
+
+V.campaign=()=>{
+  const c=S.campaign, r=raised(), pct=Math.min(100,Math.round(r/c.goal*100));
+  const donors=S.donors;
+  const mine=S.donations.filter(d=>d.by&&d.by===me());
+  return `
+  <p class="crumb">Campaigns / ${esc(c.title)}</p>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,420px)">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div class="img" style="min-height:260px">${UT.replace(/40/g,'56')}</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(c.ngo)}</b><span class="chip green">Verified NGO</span></div>
+      <h2>${esc(c.title)}</h2>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b style="font-size:26px;color:var(--primary);font-variant-numeric:tabular-nums">${tk(r)}</b><span class="muted">raised of ${tk(c.goal)} goal</span></div>
+        <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+        <div class="meta" style="font-size:14px"><span><b style="color:var(--ink)">${donors}</b> donors</span><span><b style="color:var(--ink)">${pct}%</b> funded</span></div>
+        <p class="small muted">Only donations verified by the NGO are counted.</p>
+      </div>
+      <p class="muted">Hope Food Bank will serve iftar packs (dates, khichuri, juice) to 200 day labourers and street children at Kamalapur station every Friday this month.</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:16px">
+      <h3 style="font-size:20px">Donate to this campaign</h3>
+      ${S.role==='guest'?`<p class="muted">Log in or create a free account to donate.</p><a class="btn primary" href="#signup" data-authgo="login">Log in to donate</a>`:!['donor','volunteer'].includes(S.role)?`<p class="muted">Donations are made from a donor or volunteer account.</p>`:`
+      <form id="fDonate" novalidate>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:600;font-size:14px">Amount</span>
+          <div class="opts" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[500,1000,2000,5000].map(a=>`<button type="button" class="opt" style="align-items:center;padding:10px 4px" data-amt="${a}" aria-pressed="${S.amount===a}"><strong>${tk(a)}</strong></button>`).join('')}</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-weight:600;font-size:14px">Payment method</span>
+          <div class="seg">${['bKash','Nagad'].map(m=>`<button type="button" data-method="${m}" aria-pressed="${S.method===m}">${m}</button>`).join('')}</div></div>
+        <div class="note amber small" style="flex-direction:column;gap:4px"><b>1. Send ${tk(S.amount)} by ${S.method} to ${c.number}</b><span>2. Copy the Transaction ID from the SMS and paste it below.</span></div>
+        <label class="f" for="dTx">Transaction ID (TxID)<input id="dTx" type="text" placeholder="e.g. 9KL3XQ2M8P" autocomplete="off"></label>
+        <label class="f" for="dName">Your name or phone<input id="dName" type="text" value="${esc(S.user?S.user.name:'')}"></label>
+        <p class="err" id="dErr" hidden></p>
+        <button class="btn primary" type="submit">Submit donation</button>
+        <p class="small muted">Your donation stays Pending until the NGO checks the TxID.</p>
+      </form>`}
+      ${mine.length?`<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:14px"><b class="small">Your donations</b>${mine.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px" class="small"><span>${tk(d.amount)} · ${d.txid}</span>${donChip(d.status)}</div>`).join('')}</div>`:''}
+    </div>
+  </div>`;
+};
+function donChip(s){return {pending:'<span class="chip amber">Pending</span>',verified:'<span class="chip green">Verified</span>',rejected:'<span class="chip red">Rejected</span>'}[s];}
+
+function stepper(labels,doneN){
+  return `<div class="steps">${labels.map((l,i)=>`${i?`<div class="line ${i<doneN?'done':''}"></div>`:''}<div class="step ${i<doneN?'done':''}"><div class="dot">${i<doneN?'✓':i+1}</div><b>${l[0]}</b><span class="muted">${l[1]}</span></div>`).join('')}</div>`;
+}
+function editForm(p){
+  const dv=new Date(p.deadline-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  return `<div class="card" style="background:var(--bg);display:flex;flex-direction:column;gap:10px">
+    <b>Edit this post</b><span class="small muted">Possible only until a volunteer claims it.</span>
+    <div class="row"><label class="f" for="ep-title">Food title<input id="ep-title" type="text" value="${esc(p.title)}"></label>
+    <label class="f" for="ep-qty">Quantity (servings)<input id="ep-qty" type="number" min="1" value="${p.qty}"></label></div>
+    <label class="f" for="ep-addr">Pickup address<input id="ep-addr" type="text" value="${esc(p.addr)}"></label>
+    <div class="row"><label class="f" for="ep-dl">Pickup deadline<input id="ep-dl" type="datetime-local" value="${dv}"></label>
+    <label class="f" for="ep-phone">Contact phone<input id="ep-phone" type="tel" value="${esc(p.phone)}"></label></div>
+    <label class="f" for="ep-notes">Notes for volunteer<textarea id="ep-notes">${esc(p.notes||'')}</textarea></label>
+    <div style="display:flex;gap:10px"><button class="btn primary sm" type="button" data-saveedit="${p.id}">Save changes</button><button class="btn secondary sm" type="button" data-editclose>Close</button></div>
+  </div>`;
+}
+V.track=()=>{
+  if(S.role==='volunteer'){
+    const mine=S.posts.filter(p=>p.claimer===me());
+    return `<div><h2>My pickups</h2><p class="muted">Food you claimed and delivered.</p></div>
+    <div class="list">${mine.map(p=>`<div class="card" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3>${esc(p.title)}</h3><p class="small muted">${p.qty} servings · ${esc(p.area)} → ${esc(ngoOf(p.dropoff).name)}${p.fed?` · ${p.fed} people fed`:''}</p></div>${statusChip(p.status)}</div>`).join('')}</div>
+    <a class="btn primary" href="#find" style="align-self:flex-start">Find more food</a>`;
+  }
+  if(S.role!=='donor') return gate('Track your contributions','Log in as a donor to follow your food posts and donations.');
+  const posts=S.posts.filter(p=>p.donor===me());
+  const order={open:1,claimed:2,picked:3,delivered:4,expired:1,cancelled:0};
+  const mine=S.donations.filter(d=>d.by&&d.by===me());
+  return `<div><p class="crumb">My Contributions</p><h2 style="margin-top:6px">Track my contributions</h2></div>
+  ${posts.map(p=>`<div class="card" style="display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3>${esc(p.title)} · ${p.qty} servings</h3><p class="small muted">Post ${p.id} · ${esc(p.addr)}</p></div>${statusChip(p.status)}</div>
+    ${stepper([['Posted','Live for volunteers'],['Claimed',p.claimer?volName(p):'Waiting'],['Picked up',order[p.status]>=3?'On the way':'—'],['Delivered',p.status==='delivered'?`${p.fed} people fed`:'—']],order[p.status])}
+    ${p.dropoff?`<p class="small">Delivering to <b>${esc(ngoOf(p.dropoff).name)}</b>, ${esc(ngoOf(p.dropoff).addr)}${p.claimer?` · volunteer <b>${esc(volName(p))}</b>`:''}</p>`:''}
+    <div class="small" style="display:flex;flex-direction:column;gap:4px">${(p.log||[]).map(l=>`<div><span class="muted">${fmtT(l.t)}</span> · ${esc(l.ev)}</div>`).join('')}</div>
+    ${p.status==='open'?(S.editId===p.id?editForm(p):`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary sm" type="button" data-edit="${p.id}">Edit post</button><button class="btn danger sm" type="button" data-cancelpost="${p.id}">Cancel post</button></div>`):''}
+    ${p.status==='delivered'?`<div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="img" style="min-height:150px">${UT}</div>${p.photoUrl?`<img src="${p.photoUrl}" alt="Delivery photo" style="width:100%;height:150px;object-fit:cover;border-radius:14px">`:`<div class="img amber" style="min-height:150px">${UT}</div>`}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary sm" data-thank>Thank volunteer</button><span class="small muted" style="align-self:center">Photo proof from ${esc(volName(p))} · receipt confirmed with ${esc(ngoOf(p.dropoff).name)}'s handover code</span></div>`:''}
+  </div>`).join('')}
+  <div class="card"><h3>My donations</h3>
+    ${mine.length?mine.map(d=>`<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${tk(d.amount)}</b> to Iftar – Kamalapur · ${d.method} ${d.txid}</span>${donChip(d.status)}</div>${stepper([['Submitted','TxID sent'],['Verified',d.status==='verified'?'By Hope Food Bank':d.status==='rejected'?'TxID not found':'Waiting'],['Proof uploaded','After distribution']],d.status==='verified'?2:1)}</div>`).join(''):`<p class="muted small" style="margin-top:8px">No donations yet. <a href="#campaign" style="color:var(--primary);font-weight:700">Donate to a campaign</a></p>`}
+  </div>`;
+};
+
+V.ngo=()=>{
+  if(S.role!=='ngo') return gate('NGO dashboard','Log in as an approved NGO to verify donations.');
+  const pend=S.donations.filter(d=>d.status==='pending');
+  const inc=S.posts.filter(p=>p.dropoff===me());
+  return `<div class="side">
+    <div class="card menu"><b style="padding:4px 12px 10px">${esc(S.user.name)}</b>
+      <div class="on">Donations <span class="chip amber">${pend.length}</span></div><div>Meal plans <span class="chip grey">${S.meals.filter(m=>m.status==='open').length}</span></div><div>Incoming food <span class="chip amber">${inc.filter(p=>p.status!=='delivered').length}</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div><h2>Incoming food deliveries</h2><p class="muted">Volunteers who chose your centre as the drop-off. Give the code only when the food is in your hands.</p></div>
+      <div class="list">${inc.map(p=>`<div class="card" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center"><div style="min-width:0"><h3>${esc(p.title)} · ${p.qty} servings</h3><p class="small muted">From ${esc(p.area)} · volunteer ${esc(volName(p))}</p>${p.status==='delivered'?`<p class="small" style="margin-top:4px">Received ${fmtT(p.deliveredAt)} · ${p.fed} people fed</p>`:''}</div>${p.status==='delivered'?'<span class="chip green">Received ✓ code verified</span>':`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${statusChip(p.status==='picked'?'picked':'claimed')}<div style="text-align:center;background:var(--accent-soft);border-radius:12px;padding:8px 16px"><div class="small" style="color:var(--accent-ink);font-weight:700">Handover code</div><b style="font-size:28px;letter-spacing:.2em;font-variant-numeric:tabular-nums">${p.otp}</b></div></div>`}</div>`).join('')||'<div class="card empty">No deliveries heading to you right now.</div>'}</div>
+      <div><h2>Donations</h2><p class="muted">Check each TxID against your bKash / Nagad statement before verifying.</p></div>
+      <div class="grid4">
+        <div class="card stat"><span class="small muted">Incoming deliveries</span><b>${inc.filter(p=>p.status!=='delivered').length}</b></div>
+        <div class="card stat hl"><span class="small muted">Pending verification</span><b>${pend.length}</b></div>
+        <div class="card stat"><span class="small muted">Verified total</span><b style="color:var(--primary)">${tk(raised())}</b></div>
+        <div class="card stat"><span class="small muted">People fed (received here)</span><b>${inc.filter(p=>p.status==='delivered').reduce((a,p)=>a+(p.fed||0),0)}</b></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden"><div class="tbl"><table>
+        <thead><tr><th>Donor</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${S.donations.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${tk(d.amount)}</td><td>${d.method}</td><td style="font-family:ui-monospace,monospace">${esc(d.txid)}</td><td class="muted">${d.when}</td><td>${donChip(d.status)}</td>
+          <td>${d.status==='pending'?`<div style="display:flex;gap:6px"><button class="btn primary sm" data-verify="${d.id}">Verify</button><button class="btn danger sm" data-reject="${d.id}">Reject</button></div>`:'<span class="muted small">Done</span>'}</td></tr>`).join('')}</tbody>
+      </table></div></div>
+      <div class="card"><h3>Meal plans from donors</h3>${S.meals.map(m=>`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px"><span><b>${m.people} people</b> · ${esc(m.food)} · ${esc(m.area)} · ${m.date}</span>${m.status==='open'?`<button class="btn soft sm" data-accept="${m.id}">Accept plan</button>`:'<span class="chip green">Accepted</span>'}</div>`).join('')}</div>
+    </div></div>`;
+};
+
+function adminDeliveries(){
+  const ds=S.posts.filter(p=>p.claimer);
+  const tm=t=>t?fmtT(t):'—';
+  const row=p=>{const n=ngoOf(p.dropoff);return `<tr>
+    <td><b>${esc(p.id)}</b><div class="small muted">${esc(p.title)} · ${p.qty} servings</div></td>
+    <td class="small">${esc(p.addr)}<br>→ <b>${esc(n.name)}</b></td><td>${esc(volName(p))}</td>
+    <td class="small">${tm(p.pickedAt)}</td><td class="small">${tm(p.deliveredAt)}</td>
+    <td>${p.otpOk?'<span class="chip green">Matched ✓</span>':'<span class="chip grey">Not yet</span>'}</td>
+    <td>${p.photoUrl?`<a class="chip green" href="${p.photoUrl}" target="_blank" rel="noopener" style="text-decoration:none">View photo ↗</a>`:p.photo?'<span class="chip green">Uploaded ✓</span>':'<span class="chip grey">Not yet</span>'}</td>
+    <td>${p.locked?`<span class="chip red">Locked · ${p.otpTries} wrong codes</span><br><button class="btn primary sm" style="margin-top:6px" data-unlock="${p.id}">Unlock (new code)</button>`:statusChip(p.status)}${!p.locked&&p.otpTries?`<div class="small muted">${p.otpTries} wrong code${p.otpTries>1?'s':''} so far</div>`:''}</td></tr>`;};
+  return `<div class="grid4">
+    <div class="card stat"><span class="small muted">Claimed, not picked up</span><b>${ds.filter(p=>p.status==='claimed').length}</b></div>
+    <div class="card stat hl"><span class="small muted">On the way</span><b>${ds.filter(p=>p.status==='picked').length}</b></div>
+    <div class="card stat"><span class="small muted">Delivered</span><b>${ds.filter(p=>p.status==='delivered').length}</b></div>
+    <div class="card stat ${ds.some(p=>p.locked)?'hl':''}"><span class="small muted">Locked (5 wrong codes)</span><b>${ds.filter(p=>p.locked).length}</b></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tbl"><table style="min-width:880px">
+    <thead><tr><th>Post</th><th>From → To</th><th>Volunteer</th><th>Picked up</th><th>Delivered</th><th>NGO code</th><th>Photo</th><th>Status</th></tr></thead>
+    <tbody>${ds.map(row).join('')}</tbody></table></div></div>
+  <div class="note blue"><div>A delivery is confirmed only when the receiving NGO's 4-digit code was entered by the volunteer and a delivery photo was uploaded. After 5 wrong codes a delivery is locked until you unlock it, which also issues a new code.</div></div>`;
+}
+function dbView(){
+  if(!S.db){api('/api/admin/db').then(d=>{S.db=d;render();}).catch(x=>{S.db=[];toast(x.message);render();});return '<div class="card empty">Loading…</div>';}
+  return S.db.map(t=>`<div class="card" style="padding:0;overflow:hidden"><div style="padding:14px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${esc(t.name)}</h3><span class="chip grey">${t.count} rows</span></div>
+    <div class="tbl"><table style="min-width:700px"><thead><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map(r=>`<tr>${r.map(v=>`<td class="small">${v===null?'<span class="muted">—</span>':esc(String(v).slice(0,80))}</td>`).join('')}</tr>`).join('')||`<tr><td class="small muted" colspan="${t.cols.length||1}">No rows</td></tr>`}</tbody></table></div></div>`).join('')+'<button class="btn secondary sm" type="button" data-dbrefresh>Refresh</button>';
+}
+V.admin=()=>{
+  if(S.role!=='admin') return gate('Admin','Log in as the admin to monitor deliveries and approve NGOs and volunteers.');
+  const pend=S.applicants.filter(a=>a.status==='pending');
+  const tabs=`<div class="seg" role="group" aria-label="Admin section"><button type="button" data-atab="deliveries" aria-pressed="${S.adminTab==='deliveries'}">Deliveries</button><button type="button" data-atab="approvals" aria-pressed="${S.adminTab==='approvals'}">Approvals${pend.length?` (${pend.length})`:''}</button><button type="button" data-atab="database" aria-pressed="${S.adminTab==='database'}">Database</button></div>`;
+  if(S.adminTab==='database') return `<div><h2>Database</h2><p class="muted">Read-only view of the stored tables (newest 100 rows each). Password hashes and ID documents are hidden.</p></div>${tabs}${dbView()}`;
+  if(S.adminTab==='deliveries') return `<div><h2>Delivery monitor</h2><p class="muted">Every claimed post, from pickup to drop-off, with the proof that it really happened.</p></div>${tabs}${adminDeliveries()}`;
+  return `${tabs}<div><h2>Pending approvals</h2><p class="muted">Open each applicant's document before giving them access.</p></div>
+  <div class="grid4">
+    <div class="card stat hl"><span class="small muted">Pending approvals</span><b>${pend.length}</b></div>
+    <div class="card stat"><span class="small muted">Active volunteers</span><b>${S.stats.volunteers}</b></div>
+    <div class="card stat"><span class="small muted">Registered NGOs</span><b>${S.stats.ngos}</b></div>
+    <div class="card stat"><span class="small muted">Locked deliveries</span><b>${S.stats.locked}</b></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="tbl"><table>
+    <thead><tr><th>Applicant</th><th>Role</th><th>Area</th><th>Document</th><th>Applied</th><th>Action</th></tr></thead>
+    <tbody>${S.applicants.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td><span class="chip ${a.role==='NGO'?'blue':'green'}">${a.role}</span></td><td>${esc(a.area)}</td><td>${a.hasDoc?`<a href="/api/docs/${encodeURIComponent(a.email)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600">${esc(a.doc)} ↗</a>`:`<span class="muted">${esc(a.doc)}</span>`}</td><td class="muted">${a.when}</td>
+      <td>${a.status==='pending'?`<div style="display:flex;gap:6px"><button class="btn primary sm" data-approve="${esc(a.email)}">Approve</button><button class="btn danger sm" data-deny="${esc(a.email)}">Reject</button></div>`:a.status==='approved'?'<span class="chip green">Approved</span>':'<span class="chip red">Rejected</span>'}</td></tr>`).join('')}</tbody>
+  </table></div></div>
+  <div class="note blue">Approved NGOs can create campaigns and receive donations; approved volunteers can claim food. Applicants are notified by email.</div>`;
+};
+
+V.alerts=()=>{
+  if(!S.user) return gate('Notifications','Log in to see your notifications.');
+  return `<div><h2>Notifications</h2><p class="muted">Updates about your posts, deliveries, donations and approvals.</p></div>
+  <div class="list">${S.notifs.map(n=>`<div class="card" style="display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center;${n.read?'':'border-color:var(--primary)'}"><span>${esc(n.msg)}</span><span class="small muted">${fmtT(n.t)}${n.read?'':' · <b style="color:var(--primary)">new</b>'}</span></div>`).join('')||'<div class="card empty">No notifications yet.</div>'}</div>`;
+};
+
+/* ---------- render & events ---------- */
+function render(){
+  let r=location.hash.slice(1); if(!V[r]) r='home';
+  navLinks();
+  {const sel=document.getElementById('roleSel');if(sel)sel.value=S.user?S.user.email:'';}
+  if(!S.ready){document.getElementById('app').innerHTML='<div class="card empty">Loading…</div>';return;}
+  document.getElementById('app').innerHTML=V[r]();
+  if(r==='alerts'&&S.unread){S.unread=0;navLinks();post('/api/notifications/read').catch(()=>{});}
+}
+
+
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
+
+const fail=x=>toast(x.message||'Something went wrong');
+const act=(fn,reload)=>fn().catch(x=>{fail(x);if(reload)refresh().catch(()=>{});});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a'); if(!b) return;
+  const d=b.dataset;
+  if('logout' in d){act(async()=>{await post('/api/logout');await refresh();toast('Logged out');});}
+  if(d.join){S.newRole=d.join;S.authTab='signup';if(S.role==='guest'&&location.hash.slice(1)==='signup')setTimeout(render);}
+  if(d.authgo){S.authTab=d.authgo;if(location.hash.slice(1)==='signup')setTimeout(render);}
+  if(d.fill){const a=DEMO.find(x=>x.email===d.fill);document.getElementById('liPhone').value=a.email;document.getElementById('liPass').value=a.pass;}
+  if(d.auth){S.authTab=d.auth;render();}
+  if(d.newrole){S.newRole=d.newrole;render();}
+  if('forgot' in d){e.preventDefault();toast('Password reset by email is not part of this prototype yet');}
+  if(d.ptab){S.postTab=d.ptab;render();}
+  if('search' in d){S.area=document.getElementById('fArea').value.trim();render();}
+  if(d.atab){S.adminTab=d.atab;if(d.atab==='database')S.db=null;render();}
+  if('dbrefresh' in d){S.db=null;render();}
+  if(d.edit){S.editId=d.edit;render();}
+  if('editclose' in d){S.editId=null;render();}
+  if(d.saveedit){act(async()=>{const $=id=>document.getElementById(id);
+    await post(`/api/posts/${d.saveedit}/update`,{title:$('ep-title').value,qty:Number($('ep-qty').value)||1,addr:$('ep-addr').value,deadline:new Date($('ep-dl').value).getTime()||0,phone:$('ep-phone').value,notes:$('ep-notes').value});
+    S.editId=null;await refresh();toast('Post updated.');});}
+  if(d.cancelpost){if(confirm('Cancel this food post? Volunteers will no longer see it.'))act(async()=>{await post(`/api/posts/${d.cancelpost}/cancel`);await refresh();toast('Post cancelled.');},true);}
+  if(d.unlock){act(async()=>{await post(`/api/posts/${d.unlock}/unlock`);await refresh();toast('Unlocked. A new handover code was sent to the NGO.');},true);}
+  if(d.claim){act(async()=>{await post(`/api/posts/${d.claim}/claim`,{dropoff:document.getElementById('dp-'+d.claim).value});await refresh();toast('Claimed. Pickup address, donor phone and drop-off directions are now visible.');},true);}
+  if(d.picked){act(async()=>{await post(`/api/posts/${d.picked}/pickup`);await refresh();toast('Marked as picked up. Now deliver to the NGO.');},true);}
+  if(d.deliver){act(async()=>{
+    const id=d.deliver,f=document.getElementById('ph-'+id),fd=new FormData();
+    fd.append('code',document.getElementById('otp-'+id).value.trim());
+    if(f.files.length)fd.append('photo',f.files[0]);
+    fd.append('fed',document.getElementById('fed-'+id).value);
+    const r=await api(`/api/posts/${id}/deliver`,{method:'POST',body:fd});
+    await refresh();toast('Delivered. '+r.ngo+' confirmed with the code and the donor has been notified.');});}
+  if(d.amt){S.amount=Number(d.amt);render();}
+  if(d.method){S.method=d.method;render();}
+  if(d.verify){act(async()=>{await post(`/api/donations/${d.verify}/verify`);await refresh();toast('Verified. Amount added to the campaign total.');},true);}
+  if(d.reject){act(async()=>{await post(`/api/donations/${d.reject}/reject`);await refresh();toast('Rejected. The donor has been notified.');},true);}
+  if(d.accept){act(async()=>{await post(`/api/meals/${d.accept}/accept`);await refresh();toast('Meal plan accepted. The donor has been notified.');},true);}
+  if(d.approve!==undefined){act(async()=>{await post(`/api/applicants/${encodeURIComponent(d.approve)}/approve`);await refresh();toast('Approved. The applicant can now use their account.');},true);}
+  if(d.deny!==undefined){act(async()=>{await post(`/api/applicants/${encodeURIComponent(d.deny)}/reject`);await refresh();toast('Rejected. The applicant has been notified.');},true);}
+  if('thank' in d){toast('Thank-you message sent to the volunteer');}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fArea'){S.area=e.target.value.trim();render();}});
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.id,$=id=>document.getElementById(id);
+  const show=(el,m)=>{el.textContent=m;el.hidden=false;};
+  if(f==='fSignup'){
+    const err=$('suErr');err.hidden=true;
+    if(!$('suTerms').checked){show(err,'Please agree to the terms to continue.');return;}
+    const fd=new FormData(),name=$('suName').value.trim();
+    fd.append('name',name);fd.append('email',$('suPhone').value);fd.append('password',$('suPass').value);fd.append('role',S.newRole);
+    if($('suArea'))fd.append('area',$('suArea').value);
+    if($('suDoc')&&$('suDoc').files.length)fd.append('doc',$('suDoc').files[0]);
+    api('/api/signup',{method:'POST',body:fd}).then(async r=>{
+      if(!r.pending){await load();toast('Account created. Welcome, '+name.split(' ')[0]+'!');go('post');render();}
+      else document.getElementById('app').innerHTML=`<div class="card empty" style="display:flex;flex-direction:column;gap:12px;align-items:center"><span class="chip amber">Pending approval</span><h2>Thanks, ${esc(name)}</h2><p>Your account is waiting for admin approval. We'll notify you once it's approved, and then you can log in.</p><a class="btn secondary" href="#home">Back to home</a></div>`;
+    }).catch(x=>show(err,x.message));
+  }
+  if(f==='fLogin'){
+    const err=$('liErr');err.hidden=true;
+    post('/api/login',{id:$('liPhone').value,password:$('liPass').value}).then(async r=>{
+      await load();toast('Welcome back, '+r.name.split(' ')[0]);
+      const land=LAND[r.role];if(location.hash.slice(1)===land)render();else go(land);
+    }).catch(x=>show(err,x.message));
+  }
+  if(f==='fPost'){
+    const err=$('pErr');err.hidden=true;
+    const fd=new FormData();
+    [['title','pTitle'],['type','pType'],['qty','pQty'],['area','pArea'],['phone','pPhone'],['notes','pNotes']].forEach(([k,id])=>fd.append(k,$(id).value));
+    fd.append('addr',$('pAddr').value.trim()+', '+$('pArea').value);
+    fd.append('deadline',String(new Date($('pDl').value).getTime()||0));
+    fd.append('safe1',$('pSafe1').checked);fd.append('safe2',$('pSafe2').checked);
+    if($('pPhoto').files.length)fd.append('photo',$('pPhoto').files[0]);
+    api('/api/posts',{method:'POST',body:fd})
+      .then(async()=>{await load();toast('Published. Nearby volunteers can see your post.');go('track');render();}).catch(x=>show(err,x.message));
+  }
+  if(f==='fMeal'){act(async()=>{await post('/api/meals',{date:$('mDate').value,people:Number($('mPeople').value)||5,area:$('mArea').value,food:$('mFood').value,occasion:$('mOcc').value});await refresh();toast('Meal plan sent to partner NGOs');});}
+  if(f==='fDonate'){
+    const err=$('dErr');err.hidden=true;
+    post('/api/donations',{amount:S.amount,method:S.method,txid:$('dTx').value,name:$('dName').value})
+      .then(async()=>{await refresh();toast('Donation submitted. It is Pending until the NGO verifies it.');}).catch(x=>show(err,x.message));
+  }
+});
+/* evaluation quick switch: open the site with ?demo to show it */
+if(/[?&]demo\b/.test(location.search)){
+  document.getElementById('demoStrip').hidden=false;
+  document.getElementById('roleSel').addEventListener('change',e=>act(async()=>{
+    const email=e.target.value;
+    if(email){const a=DEMO.find(x=>x.email===email);const r=await post('/api/login',{id:a.email,password:a.pass});await load();toast('Now viewing as '+r.name);
+      const land=LAND[a.role];if(location.hash.slice(1)===land)render();else go(land);}
+    else{await post('/api/logout');await load();toast('Logged out');if(location.hash.slice(1)==='home')render();else go('home');}
+  }));
+}
+/* start: load data from the server, then show the page. Poll quietly so the Notifications count stays fresh. */
+render();
+load().then(render).catch(x=>{document.getElementById('app').innerHTML=`<div class="card empty"><h2>Server not running</h2><p>${esc(x.message)}</p></div>`;});
+setInterval(()=>{if(document.hidden||!S.user)return;load().then(navLinks).catch(()=>{});},20000);
+</script>
+
+</body></html>
